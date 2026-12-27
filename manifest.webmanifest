@@ -1,0 +1,31 @@
+{
+  "id": "/bleep/",
+  "name": "Bleep! Swear it out",
+  "short_name": "Bleep!",
+  "description": "Tap a button and Bleep! says the swear word out loud. English and Spanish.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffe66d",
+  "theme_color": "#ffe66d",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
