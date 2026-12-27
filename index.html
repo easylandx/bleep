@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bleep! Swear it out</title>
+<meta name="description" content="Tap a button and Bleep! says the swear word out loud. English and Spanish.">
+<meta name="theme-color" content="#ffe66d">
+<link rel="canonical" href="https://easylandx.github.io/bleep/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Bleep!">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bleep!">
+<meta property="og:title" content="Bleep!">
+<meta property="og:description" content="Tap a button and Bleep! says the swear word out loud. English and Spanish.">
+<meta property="og:url" content="https://easylandx.github.io/bleep/">
+<meta property="og:image" content="https://easylandx.github.io/bleep/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bleep! app icon and title">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://easylandx.github.io/bleep/og.png">
+<meta name="claude:search" content="A one-screen swearing soundboard for venting. Tap a colored category button and the app reads a swear word aloud in English or Spanish. An info button explains how it works.">
+<style>
+:root{--ink:#2b1a12}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:system-ui,sans-serif;color:var(--ink);background:#ffe66d}
+main{height:100vh;height:100dvh;max-width:700px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:12px}
+header{display:flex;gap:8px;align-items:center}
+h1{flex:1;font-size:2rem}
+button{font:inherit;font-weight:800;color:var(--ink);border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:#fff;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.s{min-width:48px;height:44px;border-radius:999px}
+#out{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(2rem,11vw,4.5rem);font-weight:900;overflow-wrap:anywhere}
+.boom{animation:boom .4s}@keyframes boom{0%{transform:scale(.3) rotate(-8deg)}60%{transform:scale(1.2) rotate(4deg)}}
+#pads{flex:3;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:12px;padding-bottom:4px}
+#pads button{border-radius:24px;padding:0;font-size:clamp(.95rem,4.6vw,1.4rem);line-height:1.5}
+#pads span{display:block;font-size:1.6rem}
+footer{text-align:center;font-size:.75rem}
+dialog{width:min(560px,calc(100% - 24px));max-height:85vh;margin:auto;padding:18px 20px;border:3px solid var(--ink);border-radius:22px;background:#fff8d6;color:var(--ink);line-height:1.5}
+dialog::backdrop{background:rgba(255,138,112,.7)}
+dialog h2,dialog h3,dialog p,dialog ul{margin-bottom:10px}dialog .s{float:right}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 112 112" width="44" height="44" aria-hidden="true"><path d="M16 24H96V76H52L32 94V76H16Z" fill="#fff" stroke="#2b1a12" stroke-width="5" stroke-linejoin="round"/><text x="56" y="58" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#2b1a12">#@%!</text></svg><h1>Bleep!</h1><button class="s" id="info" aria-haspopup="dialog" style="font-family:serif;font-style:italic;font-size:1.3rem">i</button><button class="s" id="lang">ES</button></header>
+<div id="out" aria-live="polite"><svg viewBox="8 16 96 88" width="140" height="128" role="img" aria-label="Bleep!"><path d="M16 24H96V76H52L32 94V76H16Z" fill="#fff" stroke="#2b1a12" stroke-width="5" stroke-linejoin="round"/><text x="56" y="58" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#2b1a12">#@%!</text></svg></div>
+<div id="pads">
+<button style="background:#8ee3c8" data-c="0"></button>
+<button style="background:#ffb454" data-c="1"></button>
+<button style="background:#ff8a70" data-c="2"></button>
+<button style="background:#ffc8dd" data-c="3"></button>
+<button style="background:#ffe0a3" data-c="4"></button>
+<button style="background:#c9e87a" data-c="5"></button>
+<button style="background:#a9d8ff" data-c="6"></button>
+<button style="background:#fff" id="all"></button>
+</div>
+<footer>© <a href="https://easylandx.github.io" style="color:inherit">EasyLandX</a></footer>
+</main>
+<dialog id="help" aria-labelledby="htitle"><button class="s" id="close">✕</button><div id="hbody"></div></dialog>
+<script>
+const T={
+en:{voice:"en-US",names:[["😇","Mild"],["💩","Rude"],["🔥","Strong"],["🍬","Polite"],["🏆","Praise"],["📜","Classic"],["🎲","Surprise"]],
+w:[["Damn!","Dammit!","Hell!","Goddamn!","Jesus!","Christ!","Crap!","Shoot!","What the hell!","Jesus Christ!","Bloody hell!","Bugger!","Bollocks!","Holy cow!","For God's sake!","Oh my God!","What the devil!","Good grief!","Bloody Nora!","Sod it!","Damn it all!","Hell's bells!","Holy crap!"],["Shit!","Bullshit!","Ass!","Asshole!","Arse!","Arsehole!","Piss!","Pissed off!","Douche!","Douchebag!","Scumbag!","Eat shit!","Kiss my ass!","Clusterfuck!","Shitshow!","No shit!","Pain in the ass!","Half-assed!","Dumbass!","Dipshit!","Shithead!","Ass-kisser!","Brown-noser!","Deadbeat!","Lowlife!","Coward!","Smartass!","Wiseass!","Dirtbag!","Bellend!","Knobhead!","Bugger off!","Go to hell!","What a load of crap!","This is a shitstorm!","I don't give a damn!","Piece of crap!","Jackass!","Smart-arse!","Moron!","Idiot!","Scum!","Sleazebag!","Git!","Plonker!","Muppet!","Shitty!","Shitfaced!","Tough shit!","Are you shitting me?","Shit-talker!","Shitload!","Numpty!","Pillock!","Gobshite!","Drongo!","Bogan!","Karen!","Simp!","Sucker!","Loser!","Big mouth!","Tart!","Bitchless!","Maidenless!","Cuck!","BS!","Chicken-shit!","Rat bastard!","Snake!","Pig!","Swine!","Mule!","Nuts!","Balls!","You're busting my balls!","SNAFU!","BOHICA!","Dumpster fire!"],["Fuck!","Motherfucker!","Bitch!","Bastard!","Dick!","Cock!","Prick!","Cunt!","Twat!","Pussy!","Fucking hell!","Son of a bitch!","Wanker!","Tosser!","Fuck off!","I don't give a fuck!","I don't give a shit!","Mindfuck!","Holy shit!","Batshit crazy!","Fucked up!","Bitch-ass!","Cocksucker!","Fuck this!","Fuck it!","For fuck's sake!","What the fuck!","Are you fucking kidding me?","This is fucking bullshit!","Fuck me sideways!","What a fucking mess!","Fucking chaos!","Dickhead!","Arsewipe!","Shit on a stick!","Son of a whore!","Go fuck yourself!","You fucked up!","Stop fucking around!","Zero fucks given!","You dumb fuck!","Screw you!","Don't fuck with me!","A fuck-ton!","Fucked over!","FUBAR!","Skank!","Slag!","Douchecanoe!","Twatwaffle!","Shitgibbon!","Tired as fuck!","AF!","STFU!","GTFO!","Jesus H. Christ on a motorbike!","Son of a motherfucking bitch!","What in the actual fuck?","Abso-fucking-lutely not!","Holy motherfucking shit!"],["Fudge!","Frick!","Shoot!","Sugar!","Darn!","Dang!","Jeez!","Jiminy Cricket!","Witch!","Female dog!","Fiddlesticks!","Crikey!","Blimey!","Gosh!","Golly!","Shucks!","Son of a gun!","Heck!","Seggs!","Corn!"],["Badass!","That's the shit!","That was filthy!","Sick!","Disgustingly good!","You magnificent motherfucker!","Hey, bitch!","Abso-fucking-lutely!","Fucking great!","Fucking good!","Hot shit!"],["Knave!","Rogue!","Villain!","Harlot!","Strumpet!","Wench!","Coxcomb!","Nincompoop!","Rapscallion!","Zounds!","Gadzooks!"]],
+mute:"No voice available on this device.",
+help:`<h2 id="htitle">What is this app?</h2><p><b>Bleep!</b> helps you blow off steam. Tap a button and it says a swear word out loud, so you don't have to. Shout along if you like.</p><ul><li><b>Mild:</b> religious and low-shock words.</li><li><b>Rude:</b> bodily words, insults and brush-offs.</li><li><b>Strong:</b> sexual and anatomical words.</li><li><b>Polite:</b> minced oaths, safe for company.</li><li><b>Praise:</b> swearing as a compliment.</li><li><b>Classic:</b> Shakespeare-era and literary insults.</li><li><b>Surprise:</b> any of the above.</li><li><b>Play all:</b> reads every word in turn. Tap again to stop.</li></ul><h3>Why swear?</h3><p>Taboo words carry an emotional charge that can help release tension. Aim them at the situation, not at a person: insults tend to fuel anger.</p><h3>Good to know</h3><p>How strong a word is depends on country, culture and time. Slurs are hate speech and are left out on purpose.</p><p>English leans on sexual and bodily words, while Spanish often adds religious blasphemy. In Spain, coño, joder and hostia are everyday speech. In much of Latin America, coger means to have sex, and in the Southern Cone concha is a crude word.</p><h3>Gestures count too</h3><ul><li><b>Middle finger:</b> the physical "fuck you".</li><li><b>Two fingers, palm inward:</b> the UK and Australian version.</li><li><b>Arm slap (corte de mangas):</b> "screw you" in Spain and Latin America.</li></ul><h3>Where some words come from</h3><ul><li><b>Fuck:</b> probably Germanic. The acronym story is a myth.</li><li><b>Shit:</b> from an old root meaning to separate or cut off.</li><li><b>Coño:</b> Latin <i>cunnus</i>, which was already crude in Rome.</li><li><b>Joder:</b> Latin <i>futuere</i>, to have sex.</li><li><b>Cabrón:</b> a big billy goat, later tied to horns and cheated husbands.</li><li><b>Gilipollas:</b> <i>gilí</i> (silly, from Caló) plus <i>polla</i>.</li></ul><h3>Sound and screen</h3><ul><li>Hard sounds like p, t and k may be part of why some swears feel so good to say.</li><li>Film dubbers swap swears to sound natural and fit lip movements: "asshole" often becomes "gilipollas" in Spain.</li></ul><p>Turn your volume up. Mind who is listening.</p>`},
+es:{voice:"es-ES",names:[["😇","Suaves"],["😤","Insultos"],["🔥","Fuertes"],["🍬","Finos"],["🏆","Elogios"],["📜","Clásicos"],["🎲","Sorpresa"]],
+w:[["¡Hostia!","¡Hostias!","¡Joder!","¡Mierda!","¡Coño!","¡Me cago en la leche!","¡Me cago en la mar!","¡Me cago en todo!","¡Maldición!","¡Jolines!","¡Qué demonios!","¡Qué narices!","¡Me cago en Dios!","¡Ostras!","¡Miércoles!","¡Joé!","¡La hostia!","¡Me cago en diez!","¡Qué cojones!","¡De puta madre!"],["¡Gilipollas!","¡Cabrón!","¡Cabrona!","¡Capullo!","¡Pendejo!","¡Boludo!","¡Huevón!","¡Gilipolleces!","¡Ojete!","¡Culero!","¡Estoy cabreado!","¡Me importa un pito!","¡Basura!","¡Escoria!","¡Mamón!","¡Vete a la mierda!","¡Bésame el culo!","¡Pajillero!","¡Pelotudo!","¡Bastardo!","¡Malnacido!","¡Me importa una mierda!","¡Me importa un carajo!","¡Me importa un huevo!","¡Un desmadre!","¡Una rayada!","¡Me vas a comer la cabeza!","¡Un coñazo!","¡Un grano en el culo!","¡Chapucero!","¡Imbécil!","¡Lameculos!","¡Pelota!","¡Chupamedias!","¡Sinvergüenza!","¡Crápula!","¡Sabandija!","¡Cagón!","¡Cobarde!","¡Listillo!","¡Sabelotodo de mierda!","¡Desgraciado!","¡Miserable!","¡Weón!","¡Tontolaba!","¡Tontopolla!","¡Comemierda!","¡Cagamandurrias!","¡Pagafantas!","¡Pringado!","¡Bocachancla!","¡Cojudo!","¡Mierdoso!","¡La cagaste!","¡Cierra el pico!","¡Lárgate!","¡Espantaviejas!","¡Cornudo!","¡Chorradas!","¡Cerdo!","¡Marrano!","¡Guarro!","¡Rata!","¡Huevos!","¡Me toca los huevos!","¡Leche!","¡Mala leche!","¡Nabo!","¡Me importa un pepino!","¡Me importa un nabo!","¡Cabronazo!","¡Idiota!","¡Estúpido!","¡Maldito!","¡Un marrón!","¡Menudo marrón!","¡Estoy hasta el moño!"],["¡Hijo de puta!","¡Polla!","¡Cipote!","¡Me importa una polla!","¡Chingada!","¡Vete a la chingada!","¡Concha tu madre!","¡Puto!","¡Qué puto frío!","¡Hijueputa!","¡HP!","¡Perra!","¡Zorra!","¡Verga!","¡A la verga!","¡Concha!","¡Chocho!","¡Vete a tomar por culo!","¡A la chingada!","¡Un puto caos!","¡No me jodas!","¡Hecho una mierda!","¡Está como una puta cabra!","¡Jodido!","¡Hecho polvo!","¡Cagado!","¡Hijo de perra!","¡Chupapollas!","¡Mamahuevo!","¡Chinga tu madre!","¡Está chingón!","¡Me chingué la rodilla!","¡Gonorrea!","¡Concha de tu madre!","¡Conchetumare!","¡Joderla!","¡Jódete!","¡Chingarse!","¡Chingado!","¡Un chingo!","¡Comepinga!","¡Mamaguevo!","¡Careverga!","¡De cojones!","¡Cansado de cojones!","¡A muerte!","¡Me cago en la puta madre que me parió!","¡Me cago en todo lo que se menea!","¡La madre que te parió!","¡Hostia puta!","¡Que te jodan!","¡Vete al carajo!","¡No puede ser!","¡Currar como un cabrón!","¡Estoy hasta los cojones!"],["¡Jolines!","¡Jobar!","¡Ostras!","¡Miércoles!","¡Corcho!","¡Concho!","¡Me cago en diez!","¡Me cago en la mar!","¡El delicioso!","¡Nopor!"],["¡De puta madre!","¡La hostia!","¡La leche!","¡Este coche es la hostia!","¡Qué cabrón!","¡Hijo de puta, qué suerte!","¡Puto amo!","¡Jodidamente bueno!","¡Chingón!","¡Qué chimba!","¡Qué verraquera!"],["¡Bellaco!","¡Bribón!","¡Rufián!","¡Mentecato!","¡Gaznápiro!","¡Zopenco!","¡Pelele!","¡Mequetrefe!","¡Voto a bríos!","¡Vive Dios!","¡Caracoles!"]],
+mute:"Este dispositivo no tiene voz disponible.",
+help:`<h2 id="htitle">¿Para qué sirve?</h2><p><b>Bleep!</b> te ayuda a desahogarte. Toca un botón y dice un taco en voz alta por ti. Grita con él si quieres.</p><ul><li><b>Suaves:</b> exclamaciones religiosas y cotidianas.</li><li><b>Insultos:</b> de España y de Latinoamérica. Suéltaselos a la situación, no a nadie.</li><li><b>Fuertes:</b> sexuales y anatómicos, los de mayor impacto.</li><li><b>Finos:</b> eufemismos para decir delante de cualquiera.</li><li><b>Elogios:</b> tacos como piropo.</li><li><b>Clásicos:</b> insultos literarios y del Siglo de Oro.</li><li><b>Sorpresa:</b> cualquiera de los anteriores.</li><li><b>Todos:</b> lee todas las palabras seguidas. Toca otra vez para parar.</li></ul><h3>¿Por qué decir tacos?</h3><p>Las palabras tabú tienen una carga emocional que puede liberar tensión. Dirígelas a la situación, no a una persona: insultar suele alimentar el enfado.</p><h3>Conviene saber</h3><p>La fuerza de una palabra depende del país, la cultura y la época. Los insultos discriminatorios son discurso de odio y se han dejado fuera a propósito.</p><p>El inglés tira de lo sexual y corporal, y el español suele añadir la blasfemia. En España, coño, joder y hostia son habla diaria. En buena parte de Latinoamérica, coger significa tener sexo, y en el Cono Sur concha es una palabra vulgar.</p><h3>Los gestos también cuentan</h3><ul><li><b>Peineta:</b> el dedo corazón, "que te jodan".</li><li><b>Dos dedos con la palma hacia ti:</b> la versión británica y australiana.</li><li><b>Corte de mangas:</b> "vete a tomar por culo".</li></ul><h3>De dónde vienen</h3><ul><li><b>Fuck:</b> probablemente germánico. Lo del acrónimo es un mito.</li><li><b>Shit:</b> de una raíz antigua que significaba separar o cortar.</li><li><b>Coño:</b> del latín <i>cunnus</i>, que ya era vulgar en Roma.</li><li><b>Joder:</b> del latín <i>futuere</i>, tener sexo.</li><li><b>Cabrón:</b> macho cabrío, luego asociado a los cuernos.</li><li><b>Gilipollas:</b> <i>gilí</i> (bobo, del caló) más <i>polla</i>.</li></ul><h3>Sonido y doblaje</h3><ul><li>Los sonidos secos como p, t y k quizá expliquen por qué algunos tacos sientan tan bien.</li><li>El doblaje cambia los tacos para que suenen naturales y cuadren con los labios: "asshole" suele ser "gilipollas" en España.</li></ul><p>Sube el volumen. Ojo con quién escucha.</p>`}};
+const $=i=>document.getElementById(i),pads=[...document.querySelectorAll("#pads [data-c]")],synth=window.speechSynthesis;
+const LOGO=$("out").innerHTML;
+let lang="en",last="";
+try{if(localStorage.getItem("bleep-lang")==="es")lang="es"}catch(e){}
+function draw(){const t=T[lang];document.documentElement.lang=lang;$("lang").textContent=lang==="en"?"ES":"EN";
+pads.forEach((b,i)=>b.innerHTML=`<span aria-hidden="true">${t.names[i][0]}</span>${t.names[i][1]}`);
+allLabel();$("hbody").innerHTML=t.help;$("info").setAttribute("aria-label",lang==="en"?"Help":"Ayuda");$("close").setAttribute("aria-label",lang==="en"?"Close":"Cerrar")}
+let run=0,playing=false,utter;
+function allLabel(){$("all").innerHTML=`<span aria-hidden="true">${playing?"⏹️":"▶️"}</span>${lang==="en"?(playing?"Stop":"Play all"):(playing?"Parar":"Todos")}`}
+function stop(){run++;playing=false;synth?.cancel();allLabel()}
+function show(word){const o=$("out");o.textContent=word;o.classList.remove("boom");void o.offsetWidth;o.classList.add("boom")}
+function speak(word,done){if(!synth){show(word+" 🔇");if(done)setTimeout(done,900);return}
+const t=T[lang],u=utter=new SpeechSynthesisUtterance(word.replace("¡",""));u.lang=t.voice;
+const v=synth.getVoices().find(v=>v.lang.replace("_","-")===t.voice)||synth.getVoices().find(v=>v.lang.startsWith(lang));if(v)u.voice=v;
+u.rate=1.05;if(done)u.onend=u.onerror=done;synth.speak(u)}
+function playAll(){if(playing){stop();return}stop();playing=true;allLabel();const id=run,list=[...new Set(T[lang].w.flat())];let i=0;
+(function next(){if(id!==run)return;if(i===list.length){stop();return}const w=list[i++];show(w);speak(w,()=>setTimeout(next,200))})()}
+function say(c){stop();const t=T[lang],list=(c<6?t.w[c]:t.w.flat()).filter(w=>w!==last),word=list[Math.random()*list.length|0];
+last=word;show(word);speak(word);navigator.vibrate?.(60)}
+pads.forEach(b=>b.onclick=()=>say(+b.dataset.c));
+$("all").onclick=playAll;
+$("lang").onclick=()=>{lang=lang==="en"?"es":"en";try{localStorage.setItem("bleep-lang",lang)}catch(e){}stop();$("out").innerHTML=LOGO;draw()};
+$("info").onclick=()=>{$("help").showModal();$("help").scrollTop=0};
+$("close").onclick=()=>$("help").close();
+$("help").onclick=e=>{if(e.target===$("help"))$("help").close()};
+synth?.getVoices();draw();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
